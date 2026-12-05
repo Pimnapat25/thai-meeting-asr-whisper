@@ -1,0 +1,84 @@
+# Augmented recipe: same full fine-tune, with waveform and feature augmentation in the collator.
+# Augmentation values come from the notebooks (noise 0.005, speed 0.9-1.1, pitch +-2 semitones,
+# time/frequency masks). Background-noise mixing is off unless a folder of noise clips is given.
+seed: 42
+
+model:
+  name: nectec/Pathumma-whisper-th-large-v3
+  language: thai
+  task: transcribe
+  torch_dtype: bfloat16
+  gradient_checkpointing: true
+
+data:
+  sampling_rate: 16000
+  train_splits: [train]
+  splits:
+    train:
+      csv: data/asr_dataset/training/train/annotation/train.csv
+      audio_dir: data/asr_dataset/training/train/audio/utt
+    dev:
+      csv: data/asr_dataset/deving/dev/annotation/dev.csv
+      audio_dir: data/asr_dataset/deving/dev/audio/utt
+    test:
+      csv: data/asr_dataset/testing/test/annotation/test.csv
+      audio_dir: data/asr_dataset/testing/test/audio/utt
+
+augmentation:
+  enabled: true
+  speed:
+    p: 0.5
+    min_factor: 0.9
+    max_factor: 1.1
+  pitch_shift:
+    p: 0.5
+    max_semitones: 2
+  gaussian_noise:
+    p: 0.5
+    scale: 0.005
+  background_noise:
+    p: 0.0
+    noise_dir: null
+    min_snr_db: 5.0
+    max_snr_db: 20.0
+  spec_augment:
+    p_time: 0.5
+    max_time_width: 50
+    p_freq: 0.5
+    max_freq_width: 10
+
+training:
+  output_dir: outputs/pathumma_full_ft_aug
+  num_train_epochs: 5
+  per_device_train_batch_size: 8
+  gradient_accumulation_steps: 2
+  learning_rate: 5.0e-5
+  lr_scheduler_type: linear
+  warmup_steps: 300
+  weight_decay: 0.01
+  optim: adamw_8bit
+  bf16: true
+  gradient_checkpointing: true
+  save_strategy: epoch
+  save_total_limit: 5
+  logging_steps: 500
+
+evaluation:
+  checkpoint: outputs/pathumma_full_ft_aug/final
+  split: dev
+  batch_size: 4
+  num_beams: 1
+  max_new_tokens: 256
+  wavelet_denoise: false
+  normalise_text: false
+  thai_retokenise: false
+
+prediction:
+  checkpoint: outputs/pathumma_full_ft_aug/final
+  split: test
+  batch_size: 8
+  num_beams: 1
+  max_new_tokens: 256
+  wavelet_denoise: false
+  normalise_text: true
+  output_csv: outputs/pathumma_full_ft_aug/submission.csv
