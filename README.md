@@ -1,7 +1,7 @@
 # Thai Meeting Transcription: Full Fine-Tuning of Pathumma-Whisper
 
 NECTEC AI Thailand Benchmark 2025, Online Meeting Transcription track (Thai ASR), June 2025.
-7th in the national ranking and one of 5 finalists. [TODO: team or solo, and my part]
+7th in the national ranking and one of 5 finalists. Team project. My part: the full fine-tuning pipeline in this repo (training, augmentation experiments, inference and text clean-up).
 The same benchmark also had MT and QA tracks; they are not covered here.
 
 ## Question
@@ -24,7 +24,7 @@ noisy online-meeting audio?
 
 The starting point is `nectec/Pathumma-whisper-th-large-v3`, NECTEC's Thai fine-tune of
 Whisper large-v3. The baseline WER on the competition test set was about 20%.
-[TODO: baseline model]
+Which model produced that baseline is not recorded in my files.
 
 ## Method
 
@@ -50,9 +50,9 @@ The work was mostly about making a full fine-tune of a 1.5B-parameter model fit 
    p = 0.5): speed perturbation 0.9-1.1, pitch shift up to 2 semitones, Gaussian noise with
    std 0.005, and SpecAugment-style masks (one time band up to 50 frames, one mel band up to
    10 bins). Mixing recorded background noise at 5-20 dB SNR is implemented but off by default;
-   I used it with ESC-50 noise in a separate FLEURS experiment. The 14.73 submission came from the
-   full fine-tune with augmented data. [TODO: exact augmentation settings and epoch count of the
-   14.73 run]
+   I used it with ESC-50 noise in a separate FLEURS experiment. The 14.73 submission did not use these augmentations:
+   it matches the train + dev full fine-tune (no augmentation) after text clean-up, differing from
+   that run's raw output in 32 of 12,924 lines, while the augmented run's output differs in 9,397.
 7. Inference: Greedy decoding, optional wavelet denoising before feature extraction
    (db8, 4 levels, soft universal threshold), then Thai text normalisation (merge split vowel
    code points, map dashes and quotes, drop punctuation, collapse spaces) before writing the
@@ -67,7 +67,7 @@ tensors.
 
 | metric | test set | baseline | mine |
 |---|---|---|---|
-| WER (%) | competition test set, 12,924 utterances, scored by NECTEC [TODO: public or private leaderboard] | about 20 [TODO: baseline model] | **14.73** |
+| WER (%) | competition test set, 12,924 utterances, scored by NECTEC | about 20 | **14.73** |
 
 Dev runs on the way there (train split only, greedy decoding). WER/CER are my own jiwer scores
 on the space-separated words, not the organizer's scorer, so they do not compare directly with
@@ -86,7 +86,7 @@ bottomed at epoch 3, yet the 10-epoch run still beat the 3-epoch run on dev WER,
 checkpoints on WER, not loss.
 
 Speed: 3 epochs at batch 4 x 2 took **4,810** s (**14.7** samples/s); 10 epochs at batch 8 x 2
-took **12,592** s (**18.8** samples/s). [TODO: GPU model and count]
+took **12,592** s (**18.8** samples/s). Hardware: NVIDIA A100-SXM4-40GB (GPU count not recorded).
 
 ## What didn't work
 
@@ -146,7 +146,8 @@ Weights are not in this repo. Related fine-tuned checkpoints I released are on H
 https://huggingface.co/PogusTheWhisper, for example
 `PogusTheWhisper/Pathumma-whisper-th-large-v3-natural-noise-finetuned` and
 `PogusTheWhisper/TheScamper-Pathumma-whisper-th-large-v3-extreme-noise-finetuned`.
-[TODO: confirm which checkpoint matches the 14.73 submission]
+None of these is the 14.73 submission model: they are LoRA runs on a separate noise-augmented
+dataset.
 
 ## Based on
 
