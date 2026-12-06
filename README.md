@@ -1,7 +1,7 @@
 # Thai Meeting Transcription: Full Fine-Tuning of Pathumma-Whisper
 
 NECTEC AI Thailand Benchmark 2025, Online Meeting Transcription track (Thai ASR), June 2025.
-7th in the national ranking and one of 5 finalists. Team project. My part: the full fine-tuning pipeline in this repo (training, augmentation experiments, inference and text clean-up).
+7th in the national ranking and one of 5 finalists. This repo covers my full fine-tuning pipeline: training, augmentation experiments, inference and text clean-up.
 The same benchmark also had MT and QA tracks; they are not covered here.
 
 ## Highlights
