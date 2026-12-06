@@ -4,6 +4,14 @@ NECTEC AI Thailand Benchmark 2025, Online Meeting Transcription track (Thai ASR)
 7th in the national ranking and one of 5 finalists. Team project. My part: the full fine-tuning pipeline in this repo (training, augmentation experiments, inference and text clean-up).
 The same benchmark also had MT and QA tracks; they are not covered here.
 
+## Highlights
+
+- Full fine-tune of a 1.5B-parameter Thai Whisper (Pathumma large-v3): every weight trained, no adapters.
+- Fits on 40 GB A100 GPUs: bf16 weights, 8-bit AdamW, gradient checkpointing, and log-mel features built per batch instead of a ~36 GB feature cache.
+- Final model trained on train + dev: WER **14.73%** on the competition test set, against a baseline of about **20%**.
+- Augmentation in the collator (speed, pitch, Gaussian noise, SpecAugment masks) and wavelet denoising at inference, each tested as a separate experiment.
+- Thai text normalisation before writing the submission.
+
 ## Question
 
 Can a Thai Whisper large-v3 be fully fine-tuned (every weight, no adapters) on about 24k
